@@ -1,0 +1,65 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import classification_report, accuracy_score
+
+data = pd.read_csv("loan_approval_dataset.csv")
+print("File read successful")
+
+print("Dataset length is:", len(data))
+print("Dataset shape is:", data.shape)
+
+# make dataframe 
+df = pd.DataFrame(data)
+df
+
+# remove unwanted spaces
+df.columns = df.columns.str.strip()
+
+# separating training and prediction features
+X = df.drop("loan_status", axis = 1)
+X
+
+y = df["loan_status"]
+y
+
+# create encoder
+le = LabelEncoder()
+
+# convert categorical columns into numeric
+for column in X.columns:
+    if X[column].dtype == 'object':
+        X[column] = le.fit_transform(X[column])
+
+print(X.head())
+
+# separating data for training and testing 
+X_train, X_test, y_train, y_test = train_test_split (X, y, test_size = 0.2, random_state=42)
+
+# training using gini index
+model = DecisionTreeClassifier(criterion = "gini", random_state = 100, max_depth = 5, min_samples_leaf = 7)
+
+# training the model 
+model.fit(X_train, y_train)
+
+# predicting values 
+y_pred = model.predict (X_test)
+
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy of the model is:", accuracy)
+print("Accuracy percentage is:", accuracy*100,"%")
+
+plt.figure(figsize=(20,10))
+
+plot_tree(
+    model,
+    feature_names=X.columns,
+    class_names=["Rejected", "Approved"],
+    filled=True
+)
+
+plt.show()
+
